@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>数字练习 - 猫咪打字课堂</title>
+  <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('theme') || 'light');</script>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <div class="page-wrapper">
+    <header class="header">
+      <div class="header-inner">
+        <div style="display:flex;align-items:center;gap:1rem">
+          <a href="../index.html" class="btn-back">← 返回</a>
+          <div class="logo">
+            <span class="logo-icon" id="logo-cat"></span>
+            <span>数字练习</span>
+          </div>
+        </div>
+        <div class="nav-links">
+          <a href="letters.html" class="nav-link">字母</a>
+          <a href="numbers.html" class="nav-link">数字</a>
+          <a href="pinyin.html" class="nav-link">拼音</a>
+          <a href="words.html" class="nav-link">单词</a>
+          <button class="theme-toggle" onclick="toggleTheme()" title="切换主题">🌙</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <div id="mode-select" class="practice-container">
+        <div class="practice-header">
+          <h2 class="practice-title">🔢 数字练习</h2>
+        </div>
+        <div class="card-grid" style="max-width:600px;margin:2rem auto">
+          <div class="card" onclick="startPractice('sequential')">
+            <span class="card-icon">📋</span>
+            <div class="card-title">顺序练习</div>
+            <div class="card-desc">0 → 9 依次练习</div>
+          </div>
+          <div class="card" onclick="startPractice('random')">
+            <span class="card-icon">🎲</span>
+            <div class="card-title">随机练习</div>
+            <div class="card-desc">随机出现数字</div>
+          </div>
+          <div class="card" onclick="startPractice('combination')">
+            <span class="card-icon">🔗</span>
+            <div class="card-title">组合练习</div>
+            <div class="card-desc">多位数字连打</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="practice-area" class="practice-container" style="display:none">
+        <div class="practice-header">
+          <h2 class="practice-title" id="practice-title">数字练习</h2>
+          <div class="practice-controls">
+            <div class="control-group">
+              <span class="control-label">进度：</span>
+              <span id="progress-num">0/10</span>
+            </div>
+            <div class="control-group">
+              <span class="control-label">用时：</span>
+              <span id="timer">00:00</span>
+            </div>
+            <button class="btn btn-outline btn-sm" onclick="backToMenu()">返回菜单</button>
+          </div>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+        <div class="char-display">
+          <div class="char-current" id="char-display">0</div>
+          <div class="char-hint" id="char-hint">按下对应数字键...</div>
+        </div>
+      </div>
+
+      <div id="result-screen" class="practice-container" style="display:none">
+        <div class="result-screen">
+          <span class="result-icon" id="result-icon">🎉</span>
+          <h2 class="result-title" id="result-title">练习完成！</h2>
+          <div class="result-stats">
+            <div class="result-stat">
+              <div class="result-stat-value" id="result-time">00:00</div>
+              <div class="result-stat-label">用时</div>
+            </div>
+            <div class="result-stat">
+              <div class="result-stat-value" id="result-correct">0</div>
+              <div class="result-stat-label">正确</div>
+            </div>
+            <div class="result-stat">
+              <div class="result-stat-value" id="result-errors">0</div>
+              <div class="result-stat-label">错误</div>
+            </div>
+            <div class="result-stat">
+              <div class="result-stat-value" id="result-accuracy">0%</div>
+              <div class="result-stat-label">正确率</div>
+            </div>
+          </div>
+          <div class="result-actions">
+            <button class="btn btn-primary" onclick="retryPractice()">再来一次</button>
+            <button class="btn btn-outline" onclick="backToMenu()">返回菜单</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <div id="keyboard-container" class="keyboard-wrapper"></div>
+    <div class="cat-mascot" id="cat-mascot"></div>
+  </div>
+
+  <script src="../js/utils/sound.js"></script>
+  <script src="../js/utils/storage.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/components/keyboard.js"></script>
+  <script src="../js/practice/numbers.js"></script>
+</body>
+</html>

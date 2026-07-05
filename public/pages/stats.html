@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>成绩统计 - 猫咪打字课堂</title>
+  <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('theme') || 'light');</script>
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    .stats-overview{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1rem;margin-bottom:2rem}
+    .overview-card{background:var(--bg-card);border-radius:12px;padding:1.25rem;text-align:center;box-shadow:0 2px 8px var(--shadow)}
+    .overview-value{font-size:2rem;font-weight:700;color:var(--accent)}
+    .overview-label{font-size:.85rem;color:var(--text-secondary);margin-top:.25rem}
+    .chart-area{background:var(--bg-card);border-radius:12px;padding:1.5rem;margin-bottom:2rem;box-shadow:0 2px 8px var(--shadow)}
+    .chart-bar-container{display:flex;align-items:flex-end;gap:4px;height:150px;padding:0 .5rem}
+    .chart-bar{flex:1;background:var(--accent);border-radius:4px 4px 0 0;min-width:20px;transition:height .3s;position:relative}
+    .chart-bar:hover{opacity:.8}
+    .chart-bar-label{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font-size:.7rem;color:var(--text-secondary);white-space:nowrap}
+    .chart-title{font-size:1rem;font-weight:600;margin-bottom:1rem}
+  </style>
+</head>
+<body>
+  <div class="page-wrapper">
+    <header class="header">
+      <div class="header-inner">
+        <div style="display:flex;align-items:center;gap:1rem">
+          <a href="../index.html" class="btn-back">← 返回</a>
+          <div class="logo">
+            <span class="logo-icon" id="logo-cat"></span>
+            <span>成绩统计</span>
+          </div>
+        </div>
+        <div class="nav-links">
+          <button class="theme-toggle" onclick="toggleTheme()" title="切换主题">🌙</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content container">
+      <h2 style="margin-bottom:1.5rem">📊 成绩统计</h2>
+
+      <div class="stats-overview" id="overview"></div>
+
+      <div class="tab-bar" id="tabs">
+        <button class="tab-item active" data-tab="letters" onclick="switchTab(this)">🔤 字母</button>
+        <button class="tab-item" data-tab="numbers" onclick="switchTab(this)">🔢 数字</button>
+        <button class="tab-item" data-tab="pinyin" onclick="switchTab(this)">🀄 拼音</button>
+        <button class="tab-item" data-tab="words" onclick="switchTab(this)">📖 单词</button>
+        <button class="tab-item" data-tab="game-drop" onclick="switchTab(this)">⬇️ 掉落</button>
+        <button class="tab-item" data-tab="game-plane" onclick="switchTab(this)">✈️ 射击</button>
+      </div>
+
+      <div id="chart-container"></div>
+      <div id="table-container"></div>
+    </main>
+
+    <div class="cat-mascot" id="cat-mascot"></div>
+  </div>
+
+  <script src="../js/utils/sound.js"></script>
+  <script src="../js/utils/storage.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    let currentTab = 'letters';
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('logo-cat').innerHTML = getCatSVG('happy');
+      document.getElementById('cat-mascot').innerHTML = getCatSVG('normal');
+      loadOverview();
+      loadScores();
+    });
+
+    async function loadOverview() {
+      const allData = await storageManager.getScores();
+      if (!allData) return;
+
+      let totalSessions = 0;
+      let totalCorrect = 0;
+      let totalErrors = 0;
+      let bestAccuracy = 0;
+
+      Object.values(allData).forEach(arr => {
+        if (!arr) return;
+        totalSessions += arr.length;
+        arr.forEach(r => {
+          totalCorrect += parseInt(r['正确数']) || 0;
+          totalErrors += parseInt(r['错误数']) || 0;
+          const acc = parseFloat(r['正确率']) || 0;
+          if (acc > bestAccuracy) bestAccuracy = acc;
+        });
+      });
+
+      const overview = document.getElementById('overview');
+      overview.innerHTML = `
+        <div class="overview-card">
+          <div class="overview-value">${totalSessions}</div>
+          <div class="overview-label">总练习次数</div>
+        </div>
+        <div class="overview-card">
+          <div class="overview-value">${totalCorrect}</div>
+          <div class="overview-label">总正确数</div>
+        </div>
+        <div class="overview-card">
+          <div class="overview-value">${totalErrors}</div>
+          <div class="overview-label">总错误数</div>
+        </div>
+        <div class="overview-card">
+          <div class="overview-value">${bestAccuracy.toFixed(1)}%</div>
+          <div class="overview-label">最高正确率</div>
+        </div>
+      `;
+    }
+
+    function switchTab(btn) {
+      document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+      currentTab = btn.dataset.tab;
+      loadScores();
+    }
+
+    async function loadScores() {
+      const data = await storageManager.getScores(currentTab);
+      const container = document.getElementById('table-container');
+      const chartContainer = document.getElementById('chart-container');
+
+      if (!data || data.length === 0) {
+        chartContainer.innerHTML = '';
+        container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📝</div><div class="empty-state-text">还没有练习记录，快去练习吧！</div></div>';
+        return;
+      }
+
+      // Show recent chart (last 10 sessions)
+      const recent = data.slice(-10);
+      const maxAcc = 100;
+      let chartHtml = '<div class="chart-area"><div class="chart-title">📈 最近练习正确率</div>';
+      chartHtml += '<div class="chart-bar-container">';
+      recent.forEach((r, i) => {
+        const acc = parseFloat(r['正确率']) || 0;
+        const h = Math.max(5, (acc / maxAcc) * 130);
+        chartHtml += `<div class="chart-bar" style="height:${h}px" title="正确率: ${acc}%"><span class="chart-bar-label">${i + 1}</span></div>`;
+      });
+      chartHtml += '</div></div>';
+      chartContainer.innerHTML = chartHtml;
+
+      // Table
+      const isGame = currentTab === 'game-drop' || currentTab === 'game-plane';
+      let html = '<table class="data-table"><thead><tr>';
+      html += '<th>日期时间</th><th>模式</th>';
+      if (isGame) html += '<th>得分</th>';
+      html += '<th>用时</th><th>正确</th><th>错误</th><th>正确率</th>';
+      html += '</tr></thead><tbody>';
+
+      data.reverse().forEach(r => {
+        html += '<tr>';
+        html += `<td>${r['日期时间'] || ''}</td>`;
+        html += `<td>${r['模式'] || ''}</td>`;
+        if (isGame) html += `<td>${r['得分'] || '0'}</td>`;
+        html += `<td>${r['用时(秒)'] ? r['用时(秒)'] + 's' : ''}</td>`;
+        html += `<td>${r['正确数'] || '0'}</td>`;
+        html += `<td>${r['错误数'] || '0'}</td>`;
+        html += `<td><strong>${r['正确率'] || ''}</strong></td>`;
+        html += '</tr>';
+      });
+
+      html += '</tbody></table>';
+      container.innerHTML = html;
+    }
+  </script>
+</body>
+</html>

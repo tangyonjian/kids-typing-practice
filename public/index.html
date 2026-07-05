@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>猫咪打字课堂</title>
+  <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('theme') || 'light');</script>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .hero { text-align:center; padding:3rem 1rem 2rem; }
+    .hero-cat { width:120px; height:120px; margin:0 auto 1rem; }
+    .hero h1 { font-size:2.5rem; margin-bottom:.5rem; }
+    .hero p { font-size:1.2rem; color:var(--text-secondary); margin-bottom:.5rem; }
+    .quick-links { display:flex; gap:1rem; justify-content:center; margin:1.5rem 0; flex-wrap:wrap; }
+    .quick-link { padding:.6rem 1.2rem; border-radius:10px; background:var(--bg-secondary); border:2px solid var(--border); color:var(--text-primary); font-weight:600; transition:all .2s; text-decoration:none; }
+    .quick-link:hover { border-color:var(--accent); color:var(--accent); transform:translateY(-2px); }
+    .section-title { text-align:center; margin:2rem 0 1rem; font-size:1.4rem; }
+    .footer { text-align:center; padding:2rem; color:var(--text-secondary); font-size:.85rem; }
+  </style>
+</head>
+<body>
+  <div class="page-wrapper">
+    <header class="header">
+      <div class="header-inner">
+        <div class="logo">
+          <span class="logo-icon" id="logo-cat"></span>
+          <span>猫咪打字课堂</span>
+        </div>
+        <div class="nav-links">
+          <a href="pages/error-book.html" class="nav-link">📓 错题本</a>
+          <a href="pages/stats.html" class="nav-link">📊 成绩</a>
+          <button class="theme-toggle" onclick="toggleTheme()" title="切换主题">🌙</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content container">
+      <div class="hero">
+        <div class="hero-cat" id="hero-cat"></div>
+        <h1>🐱 猫咪打字课堂</h1>
+        <p>和小猫咪一起学打字吧！</p>
+      </div>
+
+      <h2 class="section-title">📝 基础练习</h2>
+      <div class="card-grid">
+        <a href="pages/letters.html" class="card">
+          <span class="card-icon">🔤</span>
+          <div class="card-title">字母练习</div>
+          <div class="card-desc">26个英文字母打字练习</div>
+        </a>
+        <a href="pages/numbers.html" class="card">
+          <span class="card-icon">🔢</span>
+          <div class="card-title">数字练习</div>
+          <div class="card-desc">0-9数字键打字练习</div>
+        </a>
+        <a href="pages/pinyin.html" class="card">
+          <span class="card-icon">🀄</span>
+          <div class="card-title">拼音练习</div>
+          <div class="card-desc">声母、韵母、整体认读</div>
+        </a>
+        <a href="pages/words.html" class="card">
+          <span class="card-icon">📖</span>
+          <div class="card-title">单词练习</div>
+          <div class="card-desc">英文单词+中文翻译</div>
+        </a>
+      </div>
+
+      <h2 class="section-title">🎮 游戏模式</h2>
+      <div class="card-grid">
+        <a href="pages/game-drop.html" class="card">
+          <span class="card-icon">⬇️</span>
+          <div class="card-title">掉落打字</div>
+          <div class="card-desc">字母掉落，快速打掉！</div>
+        </a>
+        <a href="pages/game-plane.html" class="card">
+          <span class="card-icon">✈️</span>
+          <div class="card-title">飞机射击</div>
+          <div class="card-desc">驾驶飞机射击字母！</div>
+        </a>
+      </div>
+
+      <h2 class="section-title">📊 学习工具</h2>
+      <div class="quick-links">
+        <a href="pages/error-book.html" class="quick-link">📓 错题本</a>
+        <a href="pages/stats.html" class="quick-link">📈 成绩统计</a>
+      </div>
+    </main>
+
+    <div class="footer">
+      <p>🐾 猫咪打字课堂 · 快乐学打字 🐾</p>
+    </div>
+
+    <div class="cat-mascot" id="cat-mascot"></div>
+  </div>
+
+  <script src="js/utils/sound.js"></script>
+  <script src="js/utils/storage.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.getElementById('logo-cat').innerHTML = getCatSVG('happy');
+    document.getElementById('hero-cat').innerHTML = getCatSVG('happy');
+    document.getElementById('cat-mascot').innerHTML = getCatSVG('normal');
+  </script>
+</body>
+</html>

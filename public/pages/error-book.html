@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>错题本 - 猫咪打字课堂</title>
+  <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('theme') || 'light');</script>
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    .error-actions{display:flex;gap:.5rem;margin-bottom:1.5rem;flex-wrap:wrap;align-items:center;justify-content:space-between}
+    .error-stats{display:flex;gap:1rem;flex-wrap:wrap}
+    .error-stat{font-size:.9rem;color:var(--text-secondary)}
+    .error-stat strong{color:var(--accent)}
+    .practice-btn{padding:.4rem .8rem;border-radius:8px;border:2px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer;font-weight:600;transition:all .2s}
+    .practice-btn:hover{background:var(--accent);color:#fff}
+    .mastered{opacity:.5}
+    .mastered td{text-decoration:line-through}
+  </style>
+</head>
+<body>
+  <div class="page-wrapper">
+    <header class="header">
+      <div class="header-inner">
+        <div style="display:flex;align-items:center;gap:1rem">
+          <a href="../index.html" class="btn-back">← 返回</a>
+          <div class="logo">
+            <span class="logo-icon" id="logo-cat"></span>
+            <span>错题本</span>
+          </div>
+        </div>
+        <div class="nav-links">
+          <button class="theme-toggle" onclick="toggleTheme()" title="切换主题">🌙</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content container">
+      <h2 style="margin-bottom:1.5rem">📓 错题本</h2>
+
+      <div class="tab-bar" id="tabs">
+        <button class="tab-item active" data-tab="letter" onclick="switchTab(this)">🔤 字母</button>
+        <button class="tab-item" data-tab="number" onclick="switchTab(this)">🔢 数字</button>
+        <button class="tab-item" data-tab="pinyin" onclick="switchTab(this)">🀄 拼音</button>
+        <button class="tab-item" data-tab="word" onclick="switchTab(this)">📖 单词</button>
+      </div>
+
+      <div class="error-actions">
+        <div class="error-stats">
+          <span class="error-stat">总计：<strong id="total-count">0</strong> 项</span>
+          <span class="error-stat">未掌握：<strong id="unmastered-count">0</strong> 项</span>
+        </div>
+        <div style="display:flex;gap:.5rem">
+          <button class="practice-btn" onclick="practiceErrors()">🎯 针对练习</button>
+          <button class="btn btn-outline btn-sm" onclick="clearMastered()">清除已掌握</button>
+          <button class="btn btn-outline btn-sm" onclick="clearAll()">清空当前分类</button>
+        </div>
+      </div>
+
+      <div id="table-container"></div>
+    </main>
+
+    <div class="cat-mascot" id="cat-mascot"></div>
+  </div>
+
+  <script src="../js/utils/sound.js"></script>
+  <script src="../js/utils/storage.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    let currentTab = 'letter';
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('logo-cat').innerHTML = getCatSVG('happy');
+      document.getElementById('cat-mascot').innerHTML = getCatSVG('normal');
+      loadErrors();
+    });
+
+    function switchTab(btn) {
+      document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+      currentTab = btn.dataset.tab;
+      loadErrors();
+    }
+
+    async function loadErrors() {
+      const data = await storageManager.getErrorBook(currentTab);
+      const container = document.getElementById('table-container');
+
+      if (!data || data.length === 0) {
+        container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">🎉</div><div class="empty-state-text">太棒了，这里空空如也！</div></div>';
+        document.getElementById('total-count').textContent = '0';
+        document.getElementById('unmastered-count').textContent = '0';
+        return;
+      }
+
+      const isWordOrPinyin = currentTab === 'word' || currentTab === 'pinyin';
+      let total = data.length;
+      let unmastered = 0;
+
+      let html = '<table class="data-table"><thead><tr>';
+      html += '<th>内容</th>';
+      if (isWordOrPinyin) html += '<th>翻译/示例</th>';
+      html += '<th>错误次数</th><th>正确次数</th><th>状态</th><th>操作</th>';
+      html += '</tr></thead><tbody>';
+
+      data.forEach(item => {
+        const errCount = parseInt(item['错误次数']) || 0;
+        const corCount = parseInt(item['正确次数']) || 0;
+        const mastered = corCount >= 3;
+        if (!mastered) unmastered++;
+
+        html += `<tr class="${mastered ? 'mastered' : ''}">`;
+        html += `<td style="font-weight:600">${item['内容']}</td>`;
+        if (isWordOrPinyin) html += `<td>${item['翻译'] || ''}</td>`;
+        html += `<td>${errCount}</td>`;
+        html += `<td>${corCount}</td>`;
+        html += `<td>${mastered ? '✅ 已掌握' : '❌ 待练习'}</td>`;
+        html += `<td><button class="btn btn-outline btn-sm" onclick="deleteItem('${currentTab}','${item['内容']}')">删除</button></td>`;
+        html += '</tr>';
+      });
+
+      html += '</tbody></table>';
+      container.innerHTML = html;
+      document.getElementById('total-count').textContent = total;
+      document.getElementById('unmastered-count').textContent = unmastered;
+    }
+
+    async function deleteItem(type, content) {
+      await storageManager.deleteError(type, content);
+      loadErrors();
+    }
+
+    async function clearMastered() {
+      await storageManager.clearMastered();
+      loadErrors();
+    }
+
+    async function clearAll() {
+      if (!confirm('确定要清空当前分类的错题吗？')) return;
+      const data = await storageManager.getErrorBook(currentTab);
+      if (data) {
+        for (const item of data) {
+          await storageManager.deleteError(currentTab, item['内容']);
+        }
+      }
+      loadErrors();
+    }
+
+    function practiceErrors() {
+      const pageMap = {
+        letter: 'letters.html',
+        number: 'numbers.html',
+        pinyin: 'pinyin.html',
+        word: 'words.html'
+      };
+      window.location.href = pageMap[currentTab];
+    }
+  </script>
+</body>
+</html>
