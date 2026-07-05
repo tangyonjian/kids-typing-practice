@@ -100,7 +100,7 @@ function buildHeader(opts = {}) {
           ${showBack ? '<a href="../index.html" class="btn-back">← 返回</a>' : ''}
           <div class="logo">
             <span class="logo-icon" style="display:inline-flex">${getCatSVG('happy')}</span>
-            <span>${title || '猫咪打字课堂'}</span>
+            <span>${title || '糖小喵打字课堂'}</span>
           </div>
         </div>
         <div class="nav-links">

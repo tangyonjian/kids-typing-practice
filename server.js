@@ -587,5 +587,5 @@ initializeDataFiles();
 
 // Start server
 app.listen(PORT, () => {
-  console.log(`猫咪打字课堂服务器已启动: http://localhost:${PORT}`);
+  console.log(`糖小喵打字课堂服务器已启动: http://localhost:${PORT}`);
 });

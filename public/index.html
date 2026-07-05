@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>猫咪打字课堂</title>
+  <title>糖小喵打字课堂</title>
   <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('theme') || 'light');</script>
   <link rel="stylesheet" href="css/style.css">
   <style>
@@ -16,6 +16,8 @@
     .quick-link:hover { border-color:var(--accent); color:var(--accent); transform:translateY(-2px); }
     .section-title { text-align:center; margin:2rem 0 1rem; font-size:1.4rem; }
     .footer { text-align:center; padding:2rem; color:var(--text-secondary); font-size:.85rem; }
+    .home-row { display:flex; justify-content:center; gap:1.5rem; flex-wrap:wrap; margin:0 auto 2rem; max-width:960px; }
+    .home-row .card { flex:0 0 auto; width:200px; }
   </style>
 </head>
 <body>
@@ -24,7 +26,7 @@
       <div class="header-inner">
         <div class="logo">
           <span class="logo-icon" id="logo-cat"></span>
-          <span>猫咪打字课堂</span>
+          <span>糖小喵打字课堂</span>
         </div>
         <div class="nav-links">
           <a href="pages/error-book.html" class="nav-link">📓 错题本</a>
@@ -37,12 +39,12 @@
     <main class="main-content container">
       <div class="hero">
         <div class="hero-cat" id="hero-cat"></div>
-        <h1>🐱 猫咪打字课堂</h1>
-        <p>和小猫咪一起学打字吧！</p>
+        <h1>🐱 糖小喵打字课堂</h1>
+        <p>和小糖小喵一起学打字吧！</p>
       </div>
 
       <h2 class="section-title">📝 基础练习</h2>
-      <div class="card-grid">
+      <div class="home-row">
         <a href="pages/letters.html" class="card">
           <span class="card-icon">🔤</span>
           <div class="card-title">字母练习</div>
@@ -66,7 +68,7 @@
       </div>
 
       <h2 class="section-title">🎮 游戏模式</h2>
-      <div class="card-grid">
+      <div class="home-row">
         <a href="pages/game-drop.html" class="card">
           <span class="card-icon">⬇️</span>
           <div class="card-title">掉落打字</div>
@@ -87,7 +89,7 @@
     </main>
 
     <div class="footer">
-      <p>🐾 猫咪打字课堂 · 快乐学打字 🐾</p>
+      <p>🐾 糖小喵打字课堂 · 快乐学打字 🐾</p>
     </div>
 
     <div class="cat-mascot" id="cat-mascot"></div>
